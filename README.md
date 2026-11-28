@@ -199,6 +199,10 @@ YouTube serves large videos using fragmented downloads (DASH format). yt-dlp dow
 <details>
   <summary>Display changelog</summary>
 
+  - Version 2.9.0 — 2026-11-28
+    - **CI**: Fixed GitHub Release notes extraction failing to match indented changelog entries in README.md, so release pages now show the actual changelog instead of a generic "Release vX.Y.Z" message.
+    - **CI**: Added registry-based Docker Buildx layer caching (`cache-from`/`cache-to` against `mrcaringi/yt2s3:buildcache`) and a `.dockerignore` file, so unrelated file changes (e.g. documentation) no longer invalidate cached build layers — reducing rebuild time and the size of incremental image pulls.
+    - This is NOT a breaking change; no application code or runtime behavior changed.
   - Version 2.8.1 — 2026-11-28
     - **NEW**: Daily automatic `pip`/`yt-dlp` update inside the running container, to keep up with YouTube's frequent extractor changes without manual intervention.
     - New environment variables (defaults shown):
