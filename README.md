@@ -31,6 +31,9 @@ services:
       - S3_SECURE=true
       # EJS Challenge Solver (v2.4.0+) — downloads latest scripts from GitHub for YouTube compatibility
       - YTDLP_REMOTE_COMPONENTS=ejs:github
+      # Daily automatic pip/yt-dlp update (v2.8.0+) — keeps yt-dlp current without manual intervention
+      - YTDLP_AUTO_UPDATE=true
+      - YTDLP_AUTO_UPDATE_HOUR_UTC=04:00
       # Optional yt-dlp/ffmpeg tuning (uncomment to customize):
       #- YTDLP_FORMAT=bestaudio/best
       #- YTDLP_PREFERRED_CODEC=mp3
@@ -195,6 +198,15 @@ YouTube serves large videos using fragmented downloads (DASH format). yt-dlp dow
 ## Changelog
 <details>
   <summary>Display changelog</summary>
+
+  - Version 2.8.0 — 2026-11-28
+    - **NEW**: Daily automatic `pip`/`yt-dlp` update inside the running container, to keep up with YouTube's frequent extractor changes without manual intervention.
+    - New environment variables (defaults shown):
+      - `YTDLP_AUTO_UPDATE` (default: `true`) — enable/disable the daily update task
+      - `YTDLP_AUTO_UPDATE_HOUR_UTC` (default: `04:00`) — time of day (UTC, `HH:MM`) the update runs
+    - On a successful update, the container sends `SIGHUP` to Gunicorn so workers reload with the freshly installed `yt-dlp` — no container restart needed.
+    - If the update fails (e.g. no internet connectivity), the container logs the failure and keeps running with the current `yt-dlp` version.
+    - This is NOT a breaking change.
 
 - Version 2.5.0 — 2026-03-16
   - **FIX**: Resolved file rename errors during download of large videos by setting `concurrent_fragment_downloads` to 1 in yt-dlp options, forcing sequential fragment downloads to avoid race conditions.
