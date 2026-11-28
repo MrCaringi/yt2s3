@@ -6,7 +6,7 @@ IMAGE_VERSION=${IMAGE_VERSION:-dev}
 DOCKER_REPO_URL=${DOCKER_REPO_URL:-https://hub.docker.com/r/mrcaringi/yt2s3/tags}
 printf "[%s] yt2s3 startup: version=%s repo=%s\n" "$TS" "$IMAGE_VERSION" "$DOCKER_REPO_URL" >&2
 
-# --- Daily yt-dlp/pip auto-update (v2.8.0+) ---
+# --- Daily yt-dlp/pip auto-update (v2.8.1+) ---
 # YouTube periodically breaks older yt-dlp extractor versions. This keeps
 # pip and yt-dlp current without manual intervention. Enabled by default;
 # disable with YTDLP_AUTO_UPDATE=false. Runs once per day at
@@ -15,6 +15,7 @@ printf "[%s] yt2s3 startup: version=%s repo=%s\n" "$TS" "$IMAGE_VERSION" "$DOCKE
 # with new ones that re-import yt_dlp from disk — no container restart.
 YTDLP_AUTO_UPDATE=${YTDLP_AUTO_UPDATE:-true}
 YTDLP_AUTO_UPDATE_HOUR_UTC=${YTDLP_AUTO_UPDATE_HOUR_UTC:-04:00}
+printf "[%s] yt2s3 auto-update config: YTDLP_AUTO_UPDATE=%s YTDLP_AUTO_UPDATE_HOUR_UTC=%s\n" "$TS" "$YTDLP_AUTO_UPDATE" "$YTDLP_AUTO_UPDATE_HOUR_UTC" >&2
 
 auto_update_loop() {
     target_h=${YTDLP_AUTO_UPDATE_HOUR_UTC%:*}
