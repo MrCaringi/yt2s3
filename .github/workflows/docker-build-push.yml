@@ -70,12 +70,19 @@ jobs:
         id: changelog
         run: |
           # Extract the changelog section for this version from README.md
-          # Format: "- Version X.Y.Z — YYYY-MM-DD" to the next "- Version" line
+          # Format: "- Version X.Y.Z — YYYY-MM-DD" until the next "- Version" entry
           TAG_VERSION="${{ env.TAG_NAME }}"
           # Remove 'v' prefix if present for comparison
           VERSION_NO_V="${TAG_VERSION#v}"
-          # Use awk to extract changelog between version markers
-          CHANGELOG=$(awk "/^[[:space:]]*- Version $VERSION_NO_V/,/^[[:space:]]*- Version [0-9]/ {print}" README.md | sed '$d')
+          CHANGELOG=$(awk -v ver="$VERSION_NO_V" '
+            BEGIN { capture=0 }
+            /^[[:space:]]*- Version [0-9]/ {
+              if (capture) exit
+              if (index($0, "- Version " ver) > 0) { capture=1; print; next }
+              next
+            }
+            capture { print }
+          ' README.md)
           if [ -z "$CHANGELOG" ]; then
             CHANGELOG="Release ${{ env.TAG_NAME }}"
           fi
